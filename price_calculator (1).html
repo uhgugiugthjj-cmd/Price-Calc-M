@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#060d1f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Price Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    width: 100%;
+    background: #060d1f;
+    font-family: 'Rajdhani', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* Hide scrollbar completely */
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar,
+  *::-webkit-scrollbar { display: none; }
+  html, body { -ms-overflow-style: none; scrollbar-width: none; }
+
+  body {
+    min-height: 100vh;
+    background: radial-gradient(ellipse at 30% 10%, #0d2050 0%, #060d1f 55%, #020810 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .app-bar {
+    width: 100%;
+    padding: 20px 20px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border-bottom: 0.5px solid rgba(80, 140, 255, 0.1);
+  }
+
+  .app-bar h1 {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    background: linear-gradient(135deg, #7ab4ff, #a78bfa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .app-bar p {
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: rgba(100, 160, 255, 0.3);
+    text-transform: uppercase;
+    margin-top: 3px;
+  }
+
+  .content {
+    width: 100%;
+    max-width: 480px;
+    padding: 18px 16px 40px;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .content::-webkit-scrollbar { display: none; }
+
+  .section { margin-bottom: 14px; }
+
+  .lbl {
+    font-size: 10px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: rgba(100, 160, 255, 0.45);
+    margin-bottom: 7px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .lbl .hint {
+    font-size: 9px;
+    color: rgba(100, 160, 255, 0.22);
+    letter-spacing: 0.5px;
+    font-style: italic;
+    text-transform: none;
+  }
+
+  .input-wrap {
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(80, 140, 255, 0.15);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    transition: border-color .2s, background .2s;
+  }
+
+  .input-wrap:focus-within {
+    border-color: rgba(100, 160, 255, 0.45);
+    background: rgba(20, 60, 180, 0.1);
+  }
+
+  .input-wrap input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    padding: 14px 16px;
+    color: #d0e8ff;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 20px;
+    font-weight: 500;
+  }
+
+  .input-wrap input::placeholder {
+    color: rgba(80, 130, 220, 0.2);
+    font-size: 13px;
+    font-weight: 400;
+  }
+
+  .cur-toggle {
+    display: flex;
+    background: rgba(0, 0, 0, 0.25);
+    border-left: 1px solid rgba(80, 140, 255, 0.1);
+  }
+
+  .cur-btn {
+    padding: 12px 14px;
+    background: transparent;
+    border: none;
+    color: rgba(100, 160, 255, 0.35);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all .15s;
+  }
+
+  .cur-btn.active {
+    background: rgba(50, 100, 255, 0.22);
+    color: #7ab4ff;
+  }
+
+  .parse-preview {
+    font-size: 11px;
+    color: rgba(100, 160, 255, 0.35);
+    margin-top: 7px;
+    min-height: 16px;
+    padding-left: 4px;
+    transition: color .2s;
+    letter-spacing: 0.5px;
+  }
+
+  .parse-preview.ok { color: rgba(80, 200, 140, 0.75); }
+  .parse-preview.err { color: rgba(255, 100, 100, 0.65); }
+
+  .divider {
+    height: 1px;
+    background: linear-gradient(to right, transparent, rgba(80, 140, 255, 0.2), transparent);
+    margin: 16px 0;
+  }
+
+  .total-card {
+    background: linear-gradient(135deg, rgba(20, 60, 180, 0.22), rgba(10, 30, 100, 0.35));
+    border: 1px solid rgba(80, 140, 255, 0.28);
+    border-radius: 18px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+  }
+
+  .total-lbl {
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: rgba(100, 160, 255, 0.4);
+    margin-bottom: 8px;
+  }
+
+  .total-val {
+    font-size: 44px;
+    font-weight: 700;
+    color: #7ab4ff;
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .total-val .sym {
+    font-size: 18px;
+    color: rgba(100, 160, 255, 0.5);
+    font-weight: 500;
+  }
+
+  .breakdown {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+
+  .chip {
+    font-size: 10px;
+    background: rgba(50, 100, 255, 0.1);
+    border: 1px solid rgba(80, 140, 255, 0.15);
+    border-radius: 6px;
+    padding: 4px 9px;
+    color: rgba(120, 170, 255, 0.6);
+    letter-spacing: 0.5px;
+  }
+
+  .calc-box {
+    background: rgba(0, 0, 0, 0.22);
+    border: 1px solid rgba(80, 140, 255, 0.08);
+    border-radius: 14px;
+    padding: 14px 16px;
+    min-height: 64px;
+  }
+
+  .calc-line {
+    font-size: 14px;
+    color: rgba(120, 170, 255, 0.45);
+    line-height: 1.8;
+    letter-spacing: 0.5px;
+  }
+
+  .calc-line.active { color: rgba(160, 210, 255, 0.75); }
+
+  .clear-btn {
+    width: 100%;
+    padding: 15px;
+    background: rgba(255, 80, 80, 0.06);
+    border: 1px solid rgba(255, 80, 80, 0.15);
+    border-radius: 14px;
+    color: rgba(255, 120, 120, 0.6);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    margin-top: 6px;
+    transition: all .15s;
+  }
+
+  .clear-btn:active {
+    background: rgba(255, 80, 80, 0.12);
+    color: rgba(255, 140, 140, 0.9);
+  }
+
+  .star {
+    position: fixed;
+    width: 2px; height: 2px;
+    background: rgba(100, 160, 255, 0.35);
+    border-radius: 50%;
+    pointer-events: none;
+    animation: twinkle 3s infinite;
+    z-index: 0;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.15; }
+    50% { opacity: 0.7; }
+  }
+
+  .pulse { animation: pa .3s ease-out; }
+  @keyframes pa {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.06); color: #aad4ff; }
+    100% { transform: scale(1); }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-bar">
+  <h1>Price Calc</h1>
+  <p>Smart Weight Calculator</p>
+</div>
+
+<div class="content">
+
+  <div style="height:4px"></div>
+
+  <div class="section">
+    <div class="lbl">Price per KG <span class="hint">যেমন: 100, 85.50</span></div>
+    <div class="input-wrap">
+      <input type="number" id="price" placeholder="0.00" min="0" step="0.01" inputmode="decimal" oninput="calc()" />
+      <div class="cur-toggle">
+        <button class="cur-btn active" id="btn-taka" onclick="setCur('৳')">৳</button>
+        <button class="cur-btn" id="btn-rs" onclick="setCur('₹')">₹</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="lbl">Quantity <span class="hint">2kg300g / 750g / 1.5kg</span></div>
+    <div class="input-wrap">
+      <input type="text" id="qty" placeholder="যেমন: 2kg300g  বা  500g  বা  1.5kg" style="font-size:15px" oninput="calc()" />
+    </div>
+    <div class="parse-preview" id="preview">পরিমাণ লিখুন...</div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="total-card">
+    <div class="total-lbl">মোট মূল্য</div>
+    <div class="total-val">
+      <span class="sym" id="sym">৳</span>
+      <span id="total-num">0.00</span>
+    </div>
+    <div class="breakdown" id="breakdown"></div>
+  </div>
+
+  <div class="section">
+    <div class="lbl">Calculation</div>
+    <div class="calc-box">
+      <div class="calc-line" id="calc-line">দাম ও পরিমাণ লিখুন...</div>
+    </div>
+  </div>
+
+  <button class="clear-btn" onclick="clearAll()">✕ &nbsp; Clear</button>
+
+</div>
+
+<script>
+  for (let i = 0; i < 25; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    s.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${Math.random()*4}s;animation-duration:${2+Math.random()*3}s;opacity:${0.1+Math.random()*0.4}`;
+    document.body.appendChild(s);
+  }
+
+  let cur = '৳';
+
+  function setCur(c) {
+    cur = c;
+    document.getElementById('btn-taka').classList.toggle('active', c === '৳');
+    document.getElementById('btn-rs').classList.toggle('active', c === '₹');
+    document.getElementById('sym').textContent = c;
+    calc();
+  }
+
+  function parseQty(raw) {
+    if (!raw || !raw.trim()) return null;
+    raw = raw.trim().toLowerCase().replace(/\s+/g, '');
+    let totalGrams = 0, matched = false, parts = [];
+    const rgx = /(\d+(?:\.\d+)?)\s*(kg|kilo|k|gm|gram|grm|g)/gi;
+    let m;
+    while ((m = rgx.exec(raw)) !== null) {
+      const val = parseFloat(m[1]), u = m[2].toLowerCase();
+      if (u === 'kg' || u === 'kilo' || u === 'k') {
+        totalGrams += val * 1000; parts.push(val + 'kg');
+      } else {
+        totalGrams += val; parts.push(val + 'g');
+      }
+      matched = true;
+    }
+    if (!matched) {
+      const num = parseFloat(raw.replace(/[^\d.]/g, ''));
+      if (!isNaN(num) && num > 0) { totalGrams = num; parts.push(num + 'g'); matched = true; }
+    }
+    if (!matched || totalGrams <= 0) return null;
+    return { grams: totalGrams, kg: totalGrams / 1000, parts };
+  }
+
+  function fmt(n) {
+    return parseFloat(n.toFixed(2)).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function calc() {
+    const pricePerKg = parseFloat(document.getElementById('price').value) || 0;
+    const rawQty = document.getElementById('qty').value;
+    const parsed = parseQty(rawQty);
+    const prevEl = document.getElementById('preview');
+    const totalNumEl = document.getElementById('total-num');
+    const breakdownEl = document.getElementById('breakdown');
+    const calcLineEl = document.getElementById('calc-line');
+
+    if (!rawQty.trim()) {
+      prevEl.className = 'parse-preview'; prevEl.textContent = 'পরিমাণ লিখুন...';
+      totalNumEl.textContent = '0.00'; breakdownEl.innerHTML = '';
+      calcLineEl.className = 'calc-line'; calcLineEl.textContent = 'দাম ও পরিমাণ লিখুন...'; return;
+    }
+    if (!parsed) {
+      prevEl.className = 'parse-preview err'; prevEl.textContent = '✗ বুঝতে পারছি না — লিখুন: 2kg, 500g, 2kg300g';
+      totalNumEl.textContent = '0.00'; breakdownEl.innerHTML = '';
+      calcLineEl.className = 'calc-line'; calcLineEl.textContent = 'সঠিক পরিমাণ লিখুন...'; return;
+    }
+
+    const { grams, kg } = parsed;
+    const totalKg = Math.floor(kg);
+    const remG = Math.round(grams - totalKg * 1000);
+    let displayQty = '';
+    if (totalKg > 0 && remG > 0) displayQty = totalKg + 'kg ' + remG + 'g';
+    else if (totalKg > 0) displayQty = totalKg + 'kg';
+    else displayQty = grams + 'g';
+
+    prevEl.className = 'parse-preview ok';
+    prevEl.textContent = '✓ ' + displayQty + ' = ' + grams + 'g = ' + kg.toFixed(3) + 'kg';
+
+    const total = pricePerKg > 0 ? pricePerKg * kg : 0;
+    totalNumEl.classList.remove('pulse'); void totalNumEl.offsetWidth; totalNumEl.classList.add('pulse');
+    totalNumEl.textContent = fmt(total);
+
+    breakdownEl.innerHTML = '';
+    if (pricePerKg > 0) {
+      const perG = (pricePerKg / 1000).toFixed(4);
+      [cur + fmt(pricePerKg) + '/kg', cur + perG + '/g', grams + 'g মোট'].forEach(t => {
+        const d = document.createElement('div'); d.className = 'chip'; d.textContent = t; breakdownEl.appendChild(d);
+      });
+    }
+
+    if (pricePerKg > 0) {
+      calcLineEl.className = 'calc-line active';
+      let lines = [];
+      if (totalKg > 0 && remG > 0) {
+        lines.push(cur + pricePerKg + ' × ' + totalKg + 'kg = ' + cur + fmt(pricePerKg * totalKg));
+        lines.push(cur + (pricePerKg / 1000).toFixed(4) + ' × ' + remG + 'g = ' + cur + fmt((pricePerKg / 1000) * remG));
+        lines.push('মোট = ' + cur + fmt(total));
+      } else {
+        lines.push(cur + pricePerKg + '/kg × ' + kg.toFixed(3) + 'kg');
+        lines.push('= ' + cur + fmt(total));
+      }
+      calcLineEl.innerHTML = lines.join('<br>');
+    } else {
+      calcLineEl.className = 'calc-line'; calcLineEl.textContent = 'দাম লিখুন...';
+    }
+  }
+
+  function clearAll() {
+    document.getElementById('price').value = '';
+    document.getElementById('qty').value = '';
+    document.getElementById('preview').className = 'parse-preview';
+    document.getElementById('preview').textContent = 'পরিমাণ লিখুন...';
+    document.getElementById('total-num').textContent = '0.00';
+    document.getElementById('breakdown').innerHTML = '';
+    document.getElementById('calc-line').className = 'calc-line';
+    document.getElementById('calc-line').textContent = 'দাম ও পরিমাণ লিখুন...';
+  }
+</script>
+</body>
+</html>
